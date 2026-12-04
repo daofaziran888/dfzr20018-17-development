@@ -11,7 +11,7 @@ class PesticideService(BaseModuleService):
     MODULE = "pesticide"
     ENTITY = "施药记录"
     OPERATION_TERM = "登记施药"
-    LIST_FIELDS = ["农药名称", "稀释倍数", "施用面积", "安全间隔期", "登记编号", "负责人", "生效版本", "备注说明"]
+    LIST_FIELDS = ["农药名称", "稀释倍数", "施用面积", "安全间隔期", "施药日期", "登记编号", "负责人", "生效版本", "备注说明"]
     REQUIRED_FIELDS = ["农药名称", "稀释倍数", "施用面积"]
     STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]
     ACTION_RULES = {"登记施药": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}

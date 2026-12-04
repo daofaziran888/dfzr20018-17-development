@@ -31,6 +31,11 @@ _CROSS_REFS: dict[str, dict[str, str]] = {
     "annual_output": {"关联采收批次": "harvest", "关联地块": "plot"},
 }
 
+# 非通用资源模块（独立专用路由的领域集合）的展示名，供运营概览显示。
+_DISPLAY_NAMES: dict[str, str] = {
+    "pesticide_batch": "施药批签",
+}
+
 
 class Store:
     def __init__(self):
@@ -151,7 +156,8 @@ class Store:
                 rows = json.loads(encoded)
                 modules.append(
                     dict(
-                        name=key,
+                        name=_DISPLAY_NAMES.get(key, key),
+                        key=key,
                         created=len(rows),
                         pending=sum(bool(r.get("pending")) for r in rows),
                         abnormal=sum(bool(r.get("abnormal")) for r in rows),

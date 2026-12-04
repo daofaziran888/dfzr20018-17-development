@@ -11,12 +11,16 @@
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端
 │   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
+│   ├── src/views/PesticideBatchView.vue 施药批签工作台
+│   ├── src/views/HarvestCheckView.vue   采收开工核对
 │   ├── src/data/modules.ts              18个业务模块配置
 │   ├── src/api/              统一请求封装
 │   └── vite.config.ts        dev server 配置（open: false）
 ├── backend/                  FastAPI（Python） 后端
 │   ├── app/routers/resource.py  通用查询/导出/登记/动作接口
+│   ├── app/routers/pesticide_batch.py 施药批签专用接口
 │   ├── app/services/<key>.py    每个模块独立领域逻辑
+│   ├── app/services/pesticide_batch.py 批签/回执/采收核对领域服务
 │   ├── app/services/base.py     共享服务骨架
 │   └── app/store.py          内存数据仓库与示例数据
 ├── .gitignore
@@ -75,3 +79,35 @@ npm run dev
 - 各模块的校验和状态流转位于对应的服务文件中。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+- 固定路径路由（含施药批签、`chains/check`、`refs`、`trace`、`cross`）必须在通配
+  `/{module}` 之前注册，否则会被动态路径抢占。
+
+## 施药批签（同次作业批量更正施用面积）
+
+针对「同一次施药作业的施用面积/地块更正只能一笔笔补报」的问题，新增多选后一次提交的
+批签入口与施药批签回执，前端页面为「施药批签」「采收开工核对」，后端领域逻辑在
+`app/services/pesticide_batch.py`。
+
+核心规则：
+
+- 一条施药事实只允许一张批签单，后续更正在原单重投；更正必须合并回原施用事实，
+  拆分前的一条 4 亩不能给拆分后两块地各算 4 亩（面积守恒，超出整单拒收）。
+- 纸单（日期/区间）登记即核验；补报精确时间须人工复核，待复核期间不支撑通过。
+- 日期/安全间隔校验失败的行标记「退回」留待经办修正，修正后重投；已签行沿用原签字，
+  重投不得改变其实际覆盖地块与面积。
+- 采收只读实际覆盖到本地块的「已签」施药日期；尚无批签拆分时回落到原始施药记录，
+  历史已确认采收仍查得到原覆盖。
+- 采收开工请求按回执同时核对实际地块与施药间隔：补报未核可保持待核（strict），
+  或据可验证作业时间区间完成检查（range），结果单独列出仍缺证/退回范围。
+
+主要接口：
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/pesticide/batch` | 批签回执列表 |
+| GET | `/api/pesticide/batch/{id}` | 单张批签回执 |
+| POST | `/api/pesticide/batch` | 多选一次提交批签 |
+| POST | `/api/pesticide/batch/{id}/resubmit` | 修正退回行后重投 |
+| POST | `/api/pesticide/batch/{id}/lines/{line}/proofs/{proof}/review?approve=` | 补报复核 |
+| GET | `/api/pesticide/coverage/{plot}` | 地块只读已签施药覆盖 |
+| POST | `/api/pesticide/harvest-start-check` | 采收开工核对（strict/range） |

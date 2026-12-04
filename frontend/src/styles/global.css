@@ -201,10 +201,37 @@ h2 {
   outline: 3px solid #ab6e29;
   outline-offset: 3px;
 }
+/* 施药批签与采收开工核对 */
+.section-title { font-size: 15px; margin: 18px 0 8px; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
+.tag.ok { background: #dcf3e3; color: #176b3a; }
+.tag.warn { background: #fdeccb; color: #9a6207; }
+.tag.bad { background: #fbdcdc; color: #b42318; }
+.muted { color: var(--muted); font-size: 12px; }
+.info-text { color: #176b3a; font-size: 13px; }
+.modal.wide { width: min(820px, 100%); }
+.modal-actions { margin-top: 14px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.line-editor { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin: 10px 0; background: #fafbf9; }
+.line-editor-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.proof-editor { border-left: 3px solid #b9cdc0; padding: 8px 10px; margin: 8px 0; background: #fff; border-radius: 0 8px 8px 0; }
+.proof-list { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; }
+.receipt-detail { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 14px; background: #fff; }
+.receipt-line { border-bottom: 1px solid #eef2ef; padding: 10px 0; }
+.receipt-line-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.link.danger { color: #b42318; }
+.resubmit-fieldset { border: 0; padding: 0; margin: 0; }
+.resubmit-fieldset:disabled { opacity: 0.72; }
+.review-item { border-bottom: 1px solid #eef2ef; padding: 8px 0; }
+.check-form { align-items: flex-end; }
+.check-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; border: 1px solid var(--border); border-radius: 10px; padding: 16px; background: #fff; margin: 14px 0; }
+.check-summary.summary-pass { border-top: 4px solid #22c55e; }
+.check-summary.summary-hold { border-top: 4px solid #d9972a; }
+.check-summary.summary-block { border-top: 4px solid #ef4444; }
+.verdict { font-size: 20px; }
+.verdict-advice { margin: 4px 0 0; font-size: 13px; }
 @media (max-width: 720px) {
-  .app-shell {
-    display: block;
-  }
+  .form-grid { grid-template-columns: 1fr; }
   .app-side {
     position: static;
     width: 100%;
